@@ -16,6 +16,10 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,8 +66,17 @@ fun KaptureApp(
             snackbar.showSnackbar(message, actionLabel = "Dismiss", duration = SnackbarDuration.Long)
             onCommand(Command.DISMISS)
         }
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            BoxWithConstraints(Modifier.safeDrawingPadding()) {
+        val scheme = MaterialTheme.colorScheme
+        val backdrop = if (scheme == KaptureDark) Modifier.drawWithCache {
+            val glow = Brush.radialGradient(
+                colors = listOf(KaptureColors.Blood.copy(alpha = 0.52f), KaptureColors.Blood.copy(alpha = 0f)),
+                center = Offset(size.width * 0.93f, 0f),
+                radius = size.minDimension * 0.92f
+            )
+            onDrawBehind { drawRect(glow) }
+        } else Modifier
+        Surface(Modifier.fillMaxSize(), color = scheme.background) {
+            BoxWithConstraints(backdrop.safeDrawingPadding()) {
                 val rail = maxWidth >= 720.dp || (maxWidth >= 540.dp && maxHeight < 420.dp)
                 Row(Modifier.fillMaxSize()) {
                     if (rail) {
@@ -116,16 +129,17 @@ private fun TabItem(tab: Destination, current: Destination, modifier: Modifier, 
     val active = current == tab
     val scheme = MaterialTheme.colorScheme
     val ink by animateColorAsState(if (active) scheme.secondary else scheme.onSurfaceVariant, label = "Tab")
+    val indicator by animateColorAsState(if (active) scheme.primary else Color.Transparent, label = "Selection")
     Column(
         modifier.selectable(active, role = Role.Tab, onClick = onClick).padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Box(
-            Modifier.clip(CircleShape).background(ink.copy(alpha = if (active) 0.12f else 0f))
-                .padding(horizontal = 13.dp, vertical = 5.dp)
+            Modifier.clip(CircleShape).background(indicator)
+                .padding(horizontal = 15.dp, vertical = 5.dp)
         ) {
-            Glyph(tab.mark, 21.dp, ink)
+            Glyph(tab.mark, 21.dp, if (active) scheme.onPrimary else ink)
         }
         Text(tab.name, fontSize = 11.sp, lineHeight = 14.sp, color = ink,
             fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)

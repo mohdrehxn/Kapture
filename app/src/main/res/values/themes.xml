@@ -1,12 +1,14 @@
 <resources>
-    <color name="ink">#0F1115</color>
+    <color name="carbon_black">#080808</color>
+    <color name="crimson_red">#990609</color>
+    <color name="soft_white">#F2F2F2</color>
     <style name="Theme.Kapture" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/ink</item>
-        <item name="android:colorAccent">#FF3B30</item>
+        <item name="android:windowBackground">@color/carbon_black</item>
+        <item name="android:colorAccent">@color/crimson_red</item>
         <item name="android:windowNoTitle">true</item>
     </style>
     <style name="Theme.Kapture.Start" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/ink</item>
+        <item name="windowSplashScreenBackground">@color/carbon_black</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.Kapture</item>
     </style>

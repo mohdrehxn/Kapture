@@ -13,11 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -45,9 +44,11 @@ internal fun Dashboard(
             title = { Text("Discard recording?") },
             text = { Text("This recording will be deleted without saving a copy.") },
             confirmButton = {
-                TextButton(onClick = { discard = false; command(Command.CANCEL) }) { Text("Discard") }
+                Button(onClick = { discard = false; command(Command.CANCEL) }) { Text("Discard") }
             },
-            dismissButton = { TextButton(onClick = { discard = false }) { Text("Keep recording") } }
+            dismissButton = { TextButton(onClick = { discard = false }) {
+                Text("Keep recording", color = MaterialTheme.colorScheme.secondary)
+            } }
         )
     }
     LaunchedEffect(active) { if (!active) discard = false }
@@ -130,7 +131,8 @@ private fun RecordControl(
             "H.264  ·  ${if (it.hardware) "Hardware" else "Software"}  ·  ${it.widthPx} × ${it.heightPx}"
         } ?: "No compatible H.264 preset available"
     }
-    val accent = if (paused) Color(0xFFFFD60A) else scheme.primary
+    val accent = if (paused) KaptureColors.Silver else scheme.primary
+    val foreground = if (paused) KaptureColors.Carbon else scheme.onPrimary
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         val pulse = if (phase == Phase.RECORDING) {
@@ -140,17 +142,20 @@ private fun RecordControl(
             )
         } else null
         val dialInk = scheme.onSurfaceVariant
-        Box(Modifier.size(218.dp), contentAlignment = Alignment.Center) {
+        val glow = if (scheme == KaptureDark && !paused) {
+            Modifier.background(recordGlow)
+        } else Modifier
+        Box(Modifier.size(218.dp).then(glow), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
                 val radius = size.minDimension / 2f
                 drawCircle(accent.copy(alpha = 0.09f), radius * 0.80f)
-                drawCircle(accent.copy(alpha = pulse?.value ?: 0.52f), radius * 0.81f, style = Stroke(1.dp.toPx()))
+                drawCircle(accent.copy(alpha = pulse?.value ?: 0.85f), radius * 0.81f, style = Stroke(1.dp.toPx()))
                 // Seconds are filled only while the service reports active capture.
                 repeat(60) { i ->
                     rotate(i * 6f) {
                         val major = i % 5 == 0
                         val filled = active && i <= (state.elapsedMs / 1000) % 60
-                        drawLine(if (filled) accent else dialInk.copy(alpha = if (major) 0.85f else 0.36f),
+                        drawLine(if (filled) scheme.secondary else dialInk.copy(alpha = if (major) 0.85f else 0.36f),
                             Offset(center.x, 2.dp.toPx()),
                             Offset(center.x, if (major) 13.dp.toPx() else 8.dp.toPx()),
                             if (major) 2.dp.toPx() else 1.dp.toPx(), StrokeCap.Round)
@@ -170,16 +175,16 @@ private fun RecordControl(
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     when {
                         active -> {
-                            Box(Modifier.size(24.dp).background(Color.Black, RoundedCornerShape(5.dp)))
-                            Text(timer(state.elapsedMs), fontSize = 21.sp, color = Color.Black, fontWeight = FontWeight.Bold)
+                            Box(Modifier.size(24.dp).background(foreground, RoundedCornerShape(5.dp)))
+                            Text(timer(state.elapsedMs), fontSize = 21.sp, color = foreground, fontWeight = FontWeight.Bold)
                         }
-                        countdown -> Text("${(state.elapsedMs + 999) / 1000}", color = Color.Black,
+                        countdown -> Text("${(state.elapsedMs + 999) / 1000}", color = foreground,
                             fontWeight = FontWeight.Bold, fontSize = 42.sp)
                         action == Command.START -> {
-                            Glyph(Mark.Video, 32.dp, Color.Black)
-                            Text("Record", color = Color.Black, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Glyph(Mark.Video, 32.dp, foreground)
+                            Text("Record", color = foreground, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
-                        phase.busy -> CircularProgressIndicator(color = scheme.primary)
+                        phase.busy -> CircularProgressIndicator(color = scheme.secondary)
                         else -> Glyph(Mark.Screen, 34.dp, scheme.onSurfaceVariant)
                     }
                 }
@@ -190,7 +195,7 @@ private fun RecordControl(
             liveRegion = LiveRegionMode.Polite
             if (active) stateDescription = timer(state.elapsedMs)
         }, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-            color = if (paused && scheme.background.luminance() < 0.5f) accent else scheme.onSurfaceVariant)
+            color = if (active) scheme.onSurface else scheme.onSurfaceVariant)
         if (active) {
             Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -205,6 +210,12 @@ private fun RecordControl(
         }
     }
 }
+
+private val recordGlow = Brush.radialGradient(
+    0.62f to KaptureColors.Blood,
+    0.83f to KaptureColors.Blood.copy(alpha = 0.36f),
+    1f to KaptureColors.Blood.copy(alpha = 0f)
+)
 
 @Composable
 private fun CaptureOverview(

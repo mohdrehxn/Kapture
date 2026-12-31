@@ -15,7 +15,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -31,10 +30,15 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.material3.Player
+import dev.kapture.x.ui.KaptureColors
+import dev.kapture.x.ui.KaptureDark
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private val thumbnails = Dispatchers.IO.limitedParallelism(2)
+
+// Media3 uses the primary color for transport controls over video.
+private val playbackScheme = KaptureDark.copy(primary = KaptureColors.White, onPrimary = KaptureColors.Carbon)
 
 @Composable
 internal fun PreviewFrame(clip: Recording, modifier: Modifier) {
@@ -46,27 +50,27 @@ internal fun PreviewFrame(clip: Recording, modifier: Modifier) {
                 .getOrNull()
         }
     }
-    Box(modifier.background(Color(0xFF13171D)), contentAlignment = Alignment.Center) {
+    Box(modifier.background(KaptureColors.Charcoal), contentAlignment = Alignment.Center) {
         bitmap?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         Icon(
             Icons.Default.PlayArrow, null,
-            Modifier.size(32.dp).background(Color.Black.copy(alpha = .58f), RoundedCornerShape(50)).padding(5.dp),
-            tint = Color.White,
+            Modifier.size(32.dp).background(KaptureColors.Carbon.copy(alpha = .74f), RoundedCornerShape(50)).padding(5.dp),
+            tint = KaptureColors.White,
         )
         if (clip.favorite) {
             Icon(
                 Icons.Default.Favorite, "Favorite",
                 Modifier.align(Alignment.TopStart).padding(5.dp).size(21.dp)
-                    .background(Color.Black.copy(alpha = .7f), RoundedCornerShape(50)).padding(3.dp),
-                tint = Color(0xFFFF695F),
+                    .background(KaptureColors.Crimson, RoundedCornerShape(50)).padding(3.dp),
+                tint = KaptureColors.White,
             )
         }
         Text(
             durationLabel(clip.durationMs),
             Modifier.align(Alignment.BottomEnd).padding(5.dp)
-                .background(Color.Black.copy(alpha = .8f), RoundedCornerShape(5.dp))
+                .background(KaptureColors.Carbon.copy(alpha = .85f), RoundedCornerShape(5.dp))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
-            color = Color.White, style = MaterialTheme.typography.labelSmall,
+            color = KaptureColors.White, style = MaterialTheme.typography.labelSmall,
         )
     }
 }
@@ -95,18 +99,18 @@ internal fun Playback(clip: Recording, close: () -> Unit) {
         }
     }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
+        Column(Modifier.fillMaxSize().background(KaptureColors.Carbon).safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(close) { Icon(Icons.Default.Close, "Close playback", tint = Color.White) }
+                IconButton(close) { Icon(Icons.Default.Close, "Close playback", tint = KaptureColors.White) }
                 Text(
-                    clip.title, Modifier.weight(1f), color = Color.White, maxLines = 1,
+                    clip.title, Modifier.weight(1f), color = KaptureColors.White, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall,
                 )
                 IconButton({ share(context, listOf(clip)) }) {
-                    Icon(Icons.Default.Share, "Share recording", tint = Color.White)
+                    Icon(Icons.Default.Share, "Share recording", tint = KaptureColors.White)
                 }
             }
-            MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF00E5FF))) {
+            MaterialTheme(colorScheme = playbackScheme) {
                 Player(player, Modifier.weight(1f).fillMaxWidth())
             }
         }

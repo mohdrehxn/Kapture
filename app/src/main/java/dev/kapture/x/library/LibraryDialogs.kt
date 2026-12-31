@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import dev.kapture.x.ui.kaptureInputColors
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -33,7 +34,7 @@ internal fun DetailsDialog(clip: Recording, model: LibraryViewModel, dismiss: ()
                 tracks.forEach { Text(it) }
             }
         },
-        confirmButton = { TextButton(dismiss) { Text("Done") } },
+        confirmButton = { TextButton(dismiss) { Text("Done", color = MaterialTheme.colorScheme.secondary) } },
     )
 }
 
@@ -49,6 +50,7 @@ internal fun NameDialog(
     var value by rememberSaveable(clip.uri, action) { mutableStateOf(if (renaming) clip.title else "") }
     val name = cleanSegment(value)
     val valid = value == name && (!renaming || name.removeSuffix(".mp4").isNotEmpty())
+    val colors = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = dismiss,
         title = { Text(action.label) },
@@ -57,6 +59,7 @@ internal fun NameDialog(
                 value, { value = it }, singleLine = true,
                 label = { Text(if (renaming) "File name" else "Folder name") },
                 isError = !valid,
+                colors = kaptureInputColors(),
                 supportingText = {
                     Text(
                         when {
@@ -69,9 +72,9 @@ internal fun NameDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { confirm(value) }, enabled = valid) { Text(if (renaming) "Save" else "Move") }
+            Button(onClick = { confirm(value) }, enabled = valid) { Text(if (renaming) "Save" else "Move") }
         },
-        dismissButton = { TextButton(dismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(dismiss) { Text("Cancel", color = colors.secondary) } },
     )
 }
 
@@ -83,8 +86,8 @@ internal fun DeleteDialog(targets: List<Recording>, dismiss: () -> Unit, confirm
         title = { Text("Delete permanently?") },
         text = { Text("This removes $what from this device. You can’t undo this action.") },
         confirmButton = {
-            TextButton(confirm) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            Button(confirm) { Text("Delete") }
         },
-        dismissButton = { TextButton(dismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(dismiss) { Text("Cancel", color = MaterialTheme.colorScheme.secondary) } },
     )
 }

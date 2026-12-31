@@ -21,31 +21,60 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
-private val Night = darkColorScheme(
-    background = Color(0xFF0F1115), surface = Color(0xFF1A1D24),
-    surfaceContainer = Color(0xFF1A1D24), surfaceContainerHigh = Color(0xFF222731),
-    surfaceVariant = Color(0xFF2A2F3A),
-    outline = Color(0xFF2A2F3A), outlineVariant = Color(0xFF2A2F3A),
-    onBackground = Color(0xFFF4F6F8), onSurface = Color(0xFFF4F6F8),
-    onSurfaceVariant = Color(0xFF8E95A2),
-    primary = Color(0xFFFF3B30), onPrimary = Color.Black,
-    secondary = Color(0xFF00E5FF), onSecondary = Color.Black,
-    secondaryContainer = Color(0xFF12333C), onSecondaryContainer = Color(0xFF97F2FE),
-    tertiary = Color(0xFF32D74B), error = Color(0xFFFF837B)
-)
+internal object KaptureColors {
+    val Crimson = Color(0xFF990609)
+    val Blood = Color(0xFF700000)
+    val Carbon = Color(0xFF080808)
+    val Charcoal = Color(0xFF242424)
+    val Silver = Color(0xFFA6A6A6)
+    val White = Color(0xFFF2F2F2)
+}
 
-private val Day = lightColorScheme(
-    background = Color(0xFFF8F9FA), surface = Color.White,
-    surfaceContainer = Color.White, surfaceContainerHigh = Color(0xFFF1F5F9),
-    surfaceVariant = Color(0xFFE2E8F0),
-    outline = Color(0xFFE2E8F0), outlineVariant = Color(0xFFE2E8F0),
-    onBackground = Color(0xFF0F172A), onSurface = Color(0xFF0F172A),
-    onSurfaceVariant = Color(0xFF64748B),
-    primary = Color(0xFFE63946), onPrimary = Color.Black,
-    secondary = Color(0xFF2563EB), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDDEAFF), onSecondaryContainer = Color(0xFF153C88),
-    tertiary = Color(0xFF11762B), error = Color(0xFFB5212D)
-)
+// Crimson works as a filled control with light text. Use secondary for
+// standalone interactive text and icons on dark backgrounds.
+internal val KaptureDark = with(KaptureColors) {
+    darkColorScheme(
+        primary = Crimson, onPrimary = White,
+        primaryContainer = Blood, onPrimaryContainer = White,
+        secondary = White, onSecondary = Carbon,
+        secondaryContainer = Crimson, onSecondaryContainer = White,
+        tertiary = Silver, onTertiary = Carbon,
+        tertiaryContainer = Charcoal, onTertiaryContainer = White,
+        background = Carbon, onBackground = White,
+        surface = Charcoal, onSurface = White,
+        surfaceVariant = Charcoal, onSurfaceVariant = Silver,
+        surfaceContainerLowest = Carbon, surfaceContainerLow = Carbon,
+        surfaceContainer = Charcoal, surfaceContainerHigh = Charcoal,
+        surfaceContainerHighest = Charcoal, surfaceDim = Carbon, surfaceBright = Charcoal,
+        surfaceTint = Charcoal,
+        outline = Silver.copy(alpha = 0.26f), outlineVariant = Silver.copy(alpha = 0.22f),
+        inverseSurface = White, inverseOnSurface = Carbon, inversePrimary = Crimson,
+        error = White, onError = Blood, errorContainer = Blood, onErrorContainer = White,
+        scrim = Carbon
+    )
+}
+
+internal val KaptureLight = with(KaptureColors) {
+    lightColorScheme(
+        primary = Crimson, onPrimary = White,
+        primaryContainer = Blood, onPrimaryContainer = White,
+        secondary = Crimson, onSecondary = White,
+        secondaryContainer = Crimson, onSecondaryContainer = White,
+        tertiary = Blood, onTertiary = White,
+        tertiaryContainer = Silver, onTertiaryContainer = Carbon,
+        background = White, onBackground = Carbon,
+        surface = White, onSurface = Carbon,
+        surfaceVariant = White, onSurfaceVariant = Charcoal,
+        surfaceContainerLowest = White, surfaceContainerLow = White,
+        surfaceContainer = White, surfaceContainerHigh = White,
+        surfaceContainerHighest = White, surfaceDim = Silver, surfaceBright = White,
+        surfaceTint = White,
+        outline = Silver, outlineVariant = Silver.copy(alpha = 0.55f),
+        inverseSurface = Charcoal, inverseOnSurface = White, inversePrimary = White,
+        error = Blood, onError = White, errorContainer = Blood, onErrorContainer = White,
+        scrim = Carbon
+    )
+}
 
 @Composable
 internal fun KaptureTheme(theme: String, content: @Composable () -> Unit) {
@@ -58,12 +87,15 @@ internal fun KaptureTheme(theme: String, content: @Composable () -> Unit) {
         theme == "Dynamic" && Build.VERSION.SDK_INT >= 31 -> {
             val colors = if (dark) dynamicDarkColorScheme(LocalContext.current)
             else dynamicLightColorScheme(LocalContext.current)
-            colors.copy(secondary = colors.primary, onSecondary = colors.onPrimary,
-                primary = if (dark) Night.primary else Day.primary, onPrimary = Color.Black)
+            colors.copy(
+                secondary = colors.primary, onSecondary = colors.onPrimary,
+                primary = KaptureColors.Crimson, onPrimary = KaptureColors.White,
+                primaryContainer = KaptureColors.Blood, onPrimaryContainer = KaptureColors.White
+            )
         }
-        theme == "AMOLED" -> Night.copy(background = Color.Black, surface = Night.background)
-        dark -> Night
-        else -> Day
+        theme == "AMOLED" -> KaptureDark.copy(background = Color.Black, surface = KaptureColors.Carbon)
+        dark -> KaptureDark
+        else -> KaptureLight
     }
     val window = LocalActivity.current?.window
     val view = LocalView.current
@@ -79,6 +111,16 @@ internal fun KaptureTheme(theme: String, content: @Composable () -> Unit) {
         colorScheme = scheme,
         shapes = Shapes(medium = RoundedCornerShape(18.dp), large = RoundedCornerShape(24.dp)),
         content = content
+    )
+}
+
+@Composable
+internal fun kaptureInputColors() = with(MaterialTheme.colorScheme) {
+    OutlinedTextFieldDefaults.colors(
+        cursorColor = secondary,
+        focusedBorderColor = secondary,
+        focusedLabelColor = secondary,
+        unfocusedBorderColor = onSurfaceVariant
     )
 }
 

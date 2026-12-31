@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -146,7 +147,13 @@ internal fun SettingsPicker(panel: Panel, picker: Picker, onDismiss: () -> Unit)
                         Text(choice.name, color = ink, fontWeight = FontWeight.SemiBold)
                         choice.description?.let { Note(it) }
                     }
-                    if (choice.selected && choice.target != null) Glyph(Mark.Check, 22.dp, scheme.secondary)
+                    if (choice.selected && choice.target != null) {
+                        Surface(shape = CircleShape, color = scheme.primary) {
+                            Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                                Glyph(Mark.Check, 18.dp, scheme.onPrimary)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -161,6 +168,7 @@ private fun PrefixField(settings: RecordingSettings, choose: (RecordingSettings)
         onValueChange = { new -> text = new.filter { it.isLetterOrDigit() || it in "-_ " }.take(40) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true, label = { Text("Name before timestamp") },
+        colors = kaptureInputColors(),
         supportingText = { Text("Use letters, numbers, spaces, hyphens or underscores.") }
     )
     Button(onClick = { choose(settings.copy(prefix = text.trim())) }, enabled = text.isNotBlank()) {
@@ -179,6 +187,7 @@ private fun BitrateField(s: RecordingSettings, video: VideoOption, choose: (Reco
             modifier = Modifier.weight(1f),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true, label = { Text("Custom Mbps") },
+            colors = kaptureInputColors(),
             supportingText = { Text("${video.minMbps}–${video.maxMbps} Mbps") },
             isError = text.isNotEmpty() && !valid
         )

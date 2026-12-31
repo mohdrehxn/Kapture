@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import dev.kapture.x.ui.kaptureInputColors
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -96,7 +97,7 @@ private fun EmptyLibrary(library: LibraryState, retry: () -> Unit) {
             },
             Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
         )
-        if (library.failed) TextButton(retry) { Text("Retry") }
+        if (library.failed) TextButton(retry) { Text("Retry", color = colors.secondary) }
     }
 }
 
@@ -203,9 +204,7 @@ fun LibraryScreen() {
                                 trailingIcon = if (query.isEmpty()) null else {
                                     { LibraryButton("Clear search", Icons.Default.Close) { query = "" } }
                                 },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = colors.outline, focusedBorderColor = colors.secondary,
-                                ),
+                                colors = kaptureInputColors(),
                             )
                             IconToggleButton(
                                 favorites, { favorites = it },
@@ -213,7 +212,7 @@ fun LibraryScreen() {
                             ) {
                                 Icon(
                                     if (favorites) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                    "Favorites only", tint = if (favorites) colors.secondary else colors.onSurfaceVariant,
+                                    "Favorites only", tint = if (favorites) colors.onSecondaryContainer else colors.onSurfaceVariant,
                                 )
                             }
                         }
@@ -311,7 +310,10 @@ private fun RecordingTile(
             )
         }
         if (selecting) {
-            Checkbox(picked, { select() }, colors = CheckboxDefaults.colors(checkedColor = colors.secondary))
+            Checkbox(
+                picked, { select() },
+                colors = CheckboxDefaults.colors(checkedColor = colors.secondary, checkmarkColor = colors.onSecondary),
+            )
         } else {
             Box {
                 LibraryButton("Actions for ${clip.title}", Icons.Default.MoreVert) { menu = true }
