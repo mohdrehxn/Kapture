@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible issue with the app.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security or privacy vulnerabilities, follow the [security policy](https://github.com/mohdrehxn/Kapture/blob/main/SECURITY.md). Remove private footage and credentials before attaching files.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: What happened?
+      description: Include the steps to reproduce, the result, and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device, Android version, and app build
+      placeholder: Android 13 emulator, debug APK from commit abc1234
+    validations:
+      required: true
+  - type: textarea
+    id: capture-settings
+    attributes:
+      label: Recording settings
+      description: If relevant, include the resolution, frame rate, bitrate, and audio source.
